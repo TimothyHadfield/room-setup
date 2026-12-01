@@ -28,7 +28,7 @@ None.
 
 - 2026-10-17: all 9 browser alert/confirm/prompt dialogs replaced by one in-app dialog (`appAlert/appConfirm/appPrompt`, styled from the Help modal); same Cancel/OK meaning; a capture-phase key guard stops app shortcuts while it is open. Desktop pixels unchanged when closed (pixel diff).
 
-- 2026-12-01: Phone version (Tim's go for the wave): tabs Add / Item / Room / Check / Menu, undo and redo in the header, Rotate / Duplicate / Delete floating on the canvas, pinch and pan, bigger touch targets, landscape. Laptop pixels unchanged (pixel diff). Fixed: the canvas rotate handle left the panel's angle stale; item ids could repeat between visits; undo could leave a removed corner selected.
+- 2026-12-01: Phone version (Tim's go for the wave): tabs Add / Item / Room / Check / Menu, undo and redo in the header, Rotate / Duplicate / Delete floating on the canvas, pinch and pan, bigger touch targets, landscape. Laptop pixels unchanged (pixel diff). Fixed: the canvas rotate handle left the panel's angle stale; item ids could repeat between visits; undo could leave a removed corner selected; the 0.3 s autosave closed a size box while it was being typed in (laptop too).
 
 ## NOT verified
 - A real iPhone, above all the number editor with the iOS keyboard, and Export PNG / Save File / Load File there.

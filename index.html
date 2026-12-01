@@ -255,6 +255,7 @@
     .app{flex-direction:row;height:calc(100% - 46px);}
     main{position:relative;}
     main > .modesec{position:absolute;z-index:5;top:6px;left:50%;transform:translateX(-50%);width:300px;padding:0;border:none;background:none;}
+    .quickbar.show{flex-direction:column;right:auto;padding:0 8px;}
     .statusbar{height:34px;}
     .statusbar .zbtn{height:32px;}
     .tabbar{flex-direction:column;width:76px;border-top:none;border-left:1px solid var(--line);}
@@ -1494,6 +1495,8 @@ function hotNear(sp){
 }
 function touchDown(e){
   wasTouch=true;
+  if(fingers.has(e.pointerId)) return;
+  if(e.isPrimary){ fingers.clear(); pinch=null; } // a lost finger-up can't get stuck
   if(openTab){ setTab(null); }
   const sp=evPos(e);
   try{ cv.setPointerCapture(e.pointerId); }catch(err){}
@@ -1717,7 +1720,7 @@ function redo(){
 function scheduleSave(){
   document.getElementById('saveState').textContent='Saving…';
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(flushSave,300);
+  saveTimer=setTimeout(()=>{ syncActiveSetup(); saveSetups(); },300); // not flushSave: that closes a size box being typed in
 }
 function syncActiveSetup(){
   const su=setups.find(s=>s.id===activeSetupId);
