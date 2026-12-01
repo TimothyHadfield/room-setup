@@ -36,14 +36,6 @@
   .tbtn:hover{background:#f6f7f9;}
   .tbtn.danger:hover{background:#fdeceb;border-color:#f3c4c0;color:var(--danger);}
   .save-state{font-size:12px;color:var(--muted);min-width:74px;}
-  /* Narrow screens: the header buttons don't fit, and the page can't scroll,
-     so let the header scroll sideways instead of cutting buttons off. */
-  @media (max-width:700px){
-    header{overflow-x:auto;}
-    header .tbtn,header .save-state,header .logo{flex-shrink:0;white-space:nowrap;}
-    .statusbar{overflow-x:auto;}
-    .statusbar > *{flex-shrink:0;white-space:nowrap;}
-  }
 
   .app{display:flex;height:calc(100% - 52px);}
 
@@ -197,6 +189,75 @@
   .modal.dlg input{margin:0 0 14px;}
   .modal.dlg .btnrow{justify-content:flex-end;}
   .modal.dlg .mini{flex:0 0 auto;min-width:76px;}
+
+  /* ---- Phone: canvas on top, the sidebar's sections open as bottom sheets ---- */
+  .tabbar,.quickbar,.phone-only{display:none;}
+  @media (max-width:700px), (hover:none) and (max-height:500px){
+    html,body{height:100dvh;-webkit-text-size-adjust:100%;}
+    body{position:fixed;inset:0;overscroll-behavior:none;}
+    body,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+    button,label{touch-action:manipulation;}
+    .phone-only{display:block;}
+    .laptop-only{display:none;}
+    header{gap:6px;padding:0 8px 0 12px;}
+    .save-state{min-width:0;}
+    header .tbtn.phone-only{width:44px;height:44px;padding:0;font-size:19px;}
+    header .tbtn:disabled{opacity:.35;}
+    header #btnHelp{order:9;height:44px;}
+    .app{flex-direction:column;}
+    main{min-height:0;}
+    main > .modesec{margin:0;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);}
+    .modeswitch button{min-height:38px;font-size:13px;}
+    .statusbar{height:40px;gap:10px;padding:0 12px 0 8px;}
+    .statusbar .hint{flex:1;min-width:0;line-height:1.25;}
+    .statusbar .sb-status{white-space:nowrap;padding:12px 0;}
+    #zoomIn,#zoomOut{display:none;}
+    .statusbar .zbtn{width:40px;height:36px;}
+    .tabbar{display:flex;background:var(--panel);border-top:1px solid var(--line);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);}
+    .tabbar button{flex:1;height:50px;border:none;background:none;font-size:13px;font-weight:600;color:var(--muted);padding:0;}
+    .tabbar button.active{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent);}
+    .tabbar button:disabled{opacity:.4;}
+    .sidebar{
+      display:none;position:fixed;z-index:20;left:0;right:0;width:auto;bottom:calc(50px + env(safe-area-inset-bottom));
+      max-height:62dvh;border:none;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(20,24,33,.2);
+      padding:16px 16px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    }
+    .sidebar[data-tab]{display:block;}
+    .sidebar .section{display:none;}
+    .sidebar[data-tab=add] #addPanel,.sidebar[data-tab=item] #propsPanel,.sidebar[data-tab=room] #roomPanel,
+    .sidebar[data-tab=check] #issuesPanel,.sidebar[data-tab=menu] .menusec{display:block !important;}
+    .sidebar .btnrow .mini,.modal .mini{min-height:44px;font-size:14px;}
+    .palette button{min-height:44px;font-size:14px;}
+    input[type=text],input[type=number],select{font-size:16px !important;min-height:42px;}
+    .checkrow{min-height:44px;margin:0;font-size:14px;}
+    .checkrow label{font-size:14px;flex:1;padding:10px 0;}
+    .checkrow input{width:22px;height:22px;margin:0;}
+    .rotctl .rbtn{width:52px;height:44px;}
+    .swatchrow .sw{width:40px;height:40px;border-radius:9px;border-width:3px;}
+    .issue,.sidebar .hint{font-size:13px;}
+    .inline-edit input{width:78px;padding:6px 2px;}
+    .modal{max-height:82dvh;}
+    .modal .close{min-height:44px;min-width:64px;}
+    .quickbar.show{
+      display:flex;gap:6px;position:absolute;z-index:10;left:0;right:0;bottom:8px;padding:0 12px;justify-content:center;pointer-events:none;
+    }
+    .quickbar button{
+      pointer-events:auto;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+      font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(20,24,33,.12);
+    }
+    .quickbar .danger{color:var(--danger);}
+  }
+  @media (hover:none) and (max-height:500px) and (orientation:landscape){
+    header{height:46px;}
+    header .tbtn.phone-only,header #btnHelp{height:38px;}
+    .app{flex-direction:row;height:calc(100% - 46px);}
+    main{position:relative;}
+    main > .modesec{position:absolute;z-index:5;top:6px;left:50%;transform:translateX(-50%);width:300px;padding:0;border:none;background:none;}
+    .statusbar{height:34px;}
+    .statusbar .zbtn{height:32px;}
+    .tabbar{flex-direction:column;width:76px;border-top:none;border-left:1px solid var(--line);}
+    .sidebar{left:auto;right:76px;top:46px;bottom:0;width:340px;max-height:none;border-radius:0;}
+  }
 </style>
 </head>
 <body>
@@ -205,18 +266,20 @@
   <div class="logo">Room<span>Planner</span></div>
   <button class="tbtn" id="btnHelp">Help</button>
   <div class="spacer"></div>
+  <button class="tbtn phone-only" id="btnUndo" aria-label="Undo">↶</button>
+  <button class="tbtn phone-only" id="btnRedo" aria-label="Redo">↷</button>
   <span class="save-state" id="saveState">Saved</span>
   <button class="tbtn" id="btnPng">Export PNG</button>
   <button class="tbtn" id="btnExport">Save File</button>
   <button class="tbtn" id="btnImport">Load File</button>
   <button class="tbtn danger" id="btnClear">Clear All</button>
-  <input type="file" id="fileInput" aria-label="Layout file" accept="application/json" style="display:none" />
+  <input type="file" id="fileInput" aria-label="Layout file" accept="application/json,.json" style="display:none" />
 </header>
 
 <div class="app">
   <aside class="sidebar">
 
-    <div class="section">
+    <div class="section modesec">
       <div class="modeswitch">
         <button id="modeArrange" class="active">Arrange Items</button>
         <button id="modeRoom">Edit Room Shape</button>
@@ -224,7 +287,7 @@
     </div>
 
     <!-- SETUPS -->
-    <div class="section">
+    <div class="section menusec">
       <h2>Setups</h2>
       <select id="setupSel" aria-label="Setup"></select>
       <div class="btnrow" style="margin-top:7px;">
@@ -233,6 +296,11 @@
         <button class="mini danger" id="setupDelete">Delete</button>
       </div>
       <div class="hint" style="margin-top:7px;">Each setup is its own saved layout. Switch any time with the dropdown — changes save into the active setup. Use <b>Duplicate</b> to branch off a copy and try a different arrangement.</div>
+    </div>
+
+    <div class="section menusec phone-only">
+      <h2>File</h2>
+      <div class="btnrow" id="fileRow"></div>
     </div>
 
     <!-- ROOM panel -->
@@ -253,8 +321,10 @@
       <div class="hint" id="roomModeHint" style="margin-top:9px;display:none;">
         <b>Editing room shape:</b><br>
         • Drag a corner dot to move a wall.<br>
-        • Double-click a wall to add a corner (make alcoves, closets, angled walls).<br>
-        • Click a corner, then press <kbd>Delete</kbd> to remove it.<br>
+        <span class="laptop-only">• Double-click a wall to add a corner (make alcoves, closets, angled walls).<br></span>
+        <span class="laptop-only">• Click a corner, then press <kbd>Delete</kbd> to remove it.<br></span>
+        <span class="phone-only">• Double-tap a wall to add a corner (make alcoves, closets, angled walls).</span>
+        <span class="phone-only">• Tap a corner, then Delete corner to remove it.</span>
         • Click a wall's length to set it exactly — it locks 🔒 so later edits leave it alone.
       </div>
     </div>
@@ -278,7 +348,7 @@
     </div>
 
     <!-- SETTINGS -->
-    <div class="section">
+    <div class="section menusec">
       <h2>Display</h2>
       <div class="field">
         <label>Units</label>
@@ -305,6 +375,12 @@
   <main>
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="cv"></canvas>
+      <div class="quickbar" id="quickbar">
+        <button id="qRotate">↻ Rotate</button>
+        <button id="qDup">Duplicate</button>
+        <button class="danger" id="qDel">Delete</button>
+        <button class="danger" id="qCorner">Delete corner</button>
+      </div>
     </div>
     <div class="statusbar">
       <div class="zoom">
@@ -316,6 +392,13 @@
       <span class="sb-status good" id="sbStatus">✓ All clear</span>
     </div>
   </main>
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="add">Add</button>
+    <button data-tab="item">Item</button>
+    <button data-tab="room">Room</button>
+    <button data-tab="check">Check</button>
+    <button data-tab="menu">Menu</button>
+  </nav>
 </div>
 
 <div class="overlay" id="helpOverlay">
@@ -351,8 +434,13 @@
     <h4>5. Saved setups</h4>
     <p>The <b>Setups</b> panel holds as many layouts as you like — try several arrangements and flip between them. Switch with the dropdown; your edits always save into the active setup. Click <b>Duplicate</b> to copy the current layout into a new setup, then rearrange the copy while the original stays untouched. Everything is stored in this browser automatically.</p>
 
-    <h4>Shortcuts</h4>
-    <p>
+    <div class="phone-only">
+      <h4>On a phone</h4>
+      <p>Drag an item to move it. Drag empty space to move the view, pinch to zoom. Tap an item for Rotate, Duplicate and Delete, then tap its size to change it. In Edit Room Shape, double-tap a wall to add a corner.</p>
+    </div>
+
+    <h4 class="laptop-only">Shortcuts</h4>
+    <p class="laptop-only">
       <kbd>R</kbd> rotate · <kbd>Shift</kbd>+<kbd>R</kbd> rotate back · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicate ·
       <kbd>Delete</kbd> remove · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo ·
       arrows nudge · <kbd>Esc</kbd> deselect · scroll to zoom.
@@ -423,6 +511,7 @@ let undoStack=[], redoStack=[], lastSnap=null, saveTimer=null;
 let hotspots=[], hoverKey='', inlineEl=null, inlineHot=null, hintTimer=null;
 let setups=[], activeSetupId=null;
 const SETUPS_KEY='roomPlannerSetups';
+const PHONE=matchMedia('(max-width:700px), (hover:none) and (max-height:500px)');
 
 function defaultState(){
   return {
@@ -439,7 +528,7 @@ function findPreset(name){
   for(const g of PRESETS) for(const p of g.items) if(p.name===name) return p;
 }
 let idc=1;
-function uid(){ return 'i'+(idc++)+''+Math.floor(Math.random()*1000); }
+function uid(){ return 'i'+Date.now().toString(36)+'_'+(idc++)+'_'+Math.floor(Math.random()*1000); }
 
 function mkItem(preset,x,y,rot){
   return {
@@ -668,7 +757,8 @@ function s2w(p){ return {x:(p.x-view.ox)/view.scale, y:(p.y-view.oy)/view.scale}
 function resizeCanvas(){
   commitInline();
   dpr=window.devicePixelRatio||1;
-  cssW=wrap.clientWidth; cssH=wrap.clientHeight;
+  const turned=PHONE.matches&&cssW&&cssW!==wrap.clientWidth;
+  cssW=wrap.clientWidth; cssH=wrap.clientHeight; if(turned) fitView();
   cv.width=cssW*dpr; cv.height=cssH*dpr;
   cv.style.width=cssW+'px'; cv.style.height=cssH+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -677,6 +767,12 @@ function resizeCanvas(){
 function fitView(){
   const bb=bbox(state.room.poly);
   const pad=60;
+  if(PHONE.matches){ // smaller edges; room for the floating buttons below (and the mode switch above, sideways)
+    const px=40, side=cssW>cssH, top=side?58:44, bot=side?30:66;
+    view.scale=Math.max(0.05,Math.min((cssW-px*2)/Math.max(bb.w,1),(cssH-top-bot)/Math.max(bb.h,1)));
+    view.ox=cssW/2-bb.cx*view.scale; view.oy=top+(cssH-top-bot)/2-bb.cy*view.scale;
+    return;
+  }
   const sx=(cssW-pad*2)/Math.max(bb.w,1), sy=(cssH-pad*2)/Math.max(bb.h,1);
   view.scale=Math.max(0.3,Math.min(20,Math.min(sx,sy)));
   view.ox=(cssW-bb.w*view.scale)/2 - bb.x*view.scale;
@@ -1084,14 +1180,14 @@ function hotInfo(hot){
   const a=poly[hot.index], b=poly[(hot.index+1)%poly.length];
   return {value:toRoomField(Math.hypot(b.x-a.x,b.y-a.y)), unit:roomFieldUnit(), step:'0.25'};
 }
-function openInlineEditor(hot){
+function openInlineEditor(hot,now){
   closeInlineEditor();
   const info=hotInfo(hot);
   if(!info) return;
   const box=document.createElement('div');
   box.className='inline-edit';
   const inp=document.createElement('input');
-  inp.type='number'; inp.min='1'; inp.step=info.step; inp.value=info.value;
+  inp.type='number'; inp.inputMode='decimal'; inp.min='1'; inp.step=info.step; inp.value=info.value;
   const u=document.createElement('span'); u.className='u'; u.textContent=info.unit;
   box.appendChild(inp); box.appendChild(u);
   wrap.appendChild(box);
@@ -1110,16 +1206,19 @@ function openInlineEditor(hot){
   // runs right after this handler and would otherwise blur (and close)
   // this brand-new input immediately. Attach the blur-to-commit listener
   // only once the input is genuinely focused.
-  requestAnimationFrame(()=>{
+  const start=()=>{
     if(inlineEl!==box) return;
     inp.focus(); inp.select();
     inp.addEventListener('blur',commitInline);
-  });
+  };
+  if(now) start(); // a tap: iOS only opens its keyboard while handling the tap
+  else requestAnimationFrame(start);
 }
 function closeInlineEditor(){
   if(!inlineEl) return;
   const el=inlineEl; inlineEl=null; inlineHot=null;
   el.remove();
+  if(PHONE.matches) window.scrollTo(0,0); // iOS leaves the page shifted after its keyboard closes
 }
 function commitInline(){
   if(!inlineEl) return;
@@ -1259,6 +1358,7 @@ function evPos(e){
 }
 cv.addEventListener('pointerdown',e=>{
   commitInline();
+  if(e.pointerType!=='mouse'){ touchDown(e); return; }
   const sp=evPos(e);
   const hot=hotspotAt(sp);
   if(hot){
@@ -1288,7 +1388,7 @@ cv.addEventListener('pointerdown',e=>{
   if(sel && !sel.locked){
     const rh=rotateHandlePos(sel);
     if(Math.hypot(rh.x-sp.x,rh.y-sp.y)<13){
-      pushUndo(); sel.rot=(sel.rot+90)%360; commitNoUndo(); render(); return;
+      pushUndo(); sel.rot=(sel.rot+90)%360; commitNoUndo(); refreshPanels(); render(); return;
     }
   }
   const hit=itemAt(wp);
@@ -1304,6 +1404,7 @@ cv.addEventListener('pointerdown',e=>{
   render();
 });
 cv.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'&&!touchMove(e)) return;
   const sp=evPos(e), wp=s2w(sp);
   if(!drag){
     if(inlineEl) return;
@@ -1344,7 +1445,7 @@ cv.addEventListener('pointermove',e=>{
     return;
   }
 });
-cv.addEventListener('pointerup',e=>{
+function endDrag(){
   if(drag && drag.moved && (drag.type==='item'||drag.type==='vertex')){
     if(drag.type==='vertex' && state.room.locked){
       const n=state.room.poly.length;
@@ -1356,20 +1457,143 @@ cv.addEventListener('pointerup',e=>{
     scheduleSave(); refreshIssues();
   }
   drag=null;
+}
+cv.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='mouse'&&!touchUp(e)) return;
+  endDrag();
+});
+cv.addEventListener('pointercancel',e=>{
+  if(e.pointerType!=='mouse') touchUp(e);
+  tapped=null; pendingHot=null;
+  endDrag();
+});
+
+/* ============================ Touch ============================ */
+// Mouse code above stays as it was. A finger gets bigger targets, a few pixels of slack before
+// anything moves, and two fingers pan and zoom. Measurements open on the tap's click, not on touch-down.
+const fingers=new Map();
+let pinch=null, downAt=null, tapped=null, pendingHot=null, lastTap=null, wasTouch=false;
+function pieceNear(sp){
+  for(const r of [0,8,15]) for(let a=0;a<(r?8:1);a++){
+    const it=itemAt(s2w({x:sp.x+r*Math.cos(a*Math.PI/4),y:sp.y+r*Math.sin(a*Math.PI/4)}));
+    if(it) return it;
+  }
+  return null;
+}
+function hotNear(sp){
+  let best=null,bd=10;
+  for(const h of hotspots){
+    if(h.type==='item'&&h.id!==selItem) continue; // first tap selects the item, the next one edits its size
+    const r=h.rect;
+    const d=Math.hypot(Math.max(r.x-sp.x,0,sp.x-r.x-r.w),Math.max(r.y-sp.y,0,sp.y-r.y-r.h));
+    if(d<bd||(d===0&&h.type==='wallLock')){ bd=d; best=h; }
+  }
+  return best;
+}
+function touchDown(e){
+  wasTouch=true;
+  if(openTab){ setTab(null); }
+  const sp=evPos(e);
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  fingers.set(e.pointerId,sp);
+  if(fingers.size===2){ // second finger: whatever the first one was dragging goes back
+    if(drag&&drag.moved&&drag.snap){ applySnap(drag.snap); scheduleSave(); }
+    drag=null; pendingHot=null; tapped=null;
+    const [a,b]=[...fingers.values()];
+    pinch={d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+    refreshPanels(); render();
+    return;
+  }
+  if(fingers.size>2) return;
+  downAt=tapped=sp; pendingHot=null;
+  const pan=()=>{ drag={type:'pan',ox:view.ox,oy:view.oy,sx:sp.x,sy:sp.y}; };
+  if(mode==='room'){
+    let vi=-1,bd=24;
+    state.room.poly.forEach((p,i)=>{ const s=w2s(p), d=Math.hypot(s.x-sp.x,s.y-sp.y); if(d<bd){ bd=d; vi=i; } });
+    const hot=vi<0||bd>12?hotNear(sp):null;
+    selItem=null; selVertex=hot?null:(vi<0?null:vi);
+    if(hot){ pendingHot=hot; pan(); }
+    else if(vi>=0) drag={type:'vertex',i:vi,moved:false,snap:snapshot()};
+    else pan();
+    refreshPanels(); render(); return;
+  }
+  const sel=state.items.find(i=>i.id===selItem);
+  if(sel&&!sel.locked){
+    const rh=rotateHandlePos(sel);
+    if(Math.hypot(rh.x-sp.x,rh.y-sp.y)<20){
+      pushUndo(); sel.rot=(sel.rot+90)%360; commitNoUndo(); refreshPanels(); render(); return;
+    }
+  }
+  pendingHot=hotNear(sp);
+  // the selected item keeps the finger when pieces overlap
+  const wp=s2w(sp), f=sel&&footprint(sel);
+  const hit=f&&wp.x>=f.x&&wp.x<=f.x+f.w&&wp.y>=f.y&&wp.y<=f.y+f.h ? sel : pieceNear(sp);
+  if(hit){
+    selItem=hit.id; selVertex=null;
+    if(!hit.locked) drag={type:'item',id:hit.id,gx:wp.x-hit.x,gy:wp.y-hit.y,moved:false,snap:snapshot()};
+  }else{
+    if(!pendingHot) selItem=null;
+    pan();
+  }
+  refreshPanels(); render();
+}
+// true: let the shared drag code handle this move
+function touchMove(e){
+  if(!fingers.has(e.pointerId)) return false;
+  const sp=evPos(e);
+  fingers.set(e.pointerId,sp);
+  if(pinch){
+    if(fingers.size<2) return false;
+    const [a,b]=[...fingers.values()];
+    const d=Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    view.ox+=mx-pinch.mx; view.oy+=my-pinch.my;
+    zoomAt(mx,my,d/pinch.d);
+    pinch={d:d,mx:mx,my:my};
+    return false;
+  }
+  if(tapped){
+    if(Math.hypot(sp.x-downAt.x,sp.y-downAt.y)<7) return false;
+    tapped=null; pendingHot=null;
+  }
+  return !!drag;
+}
+function touchUp(e){
+  fingers.delete(e.pointerId);
+  if(pinch){
+    if(!fingers.size) pinch=null;
+    return false;
+  }
+  return true;
+}
+cv.addEventListener('click',e=>{
+  if(!wasTouch||!tapped) return;
+  const sp=tapped, hot=pendingHot;
+  tapped=null; pendingHot=null;
+  const twice=lastTap&&performance.now()-lastTap.t<400&&Math.hypot(sp.x-lastTap.x,sp.y-lastTap.y)<24;
+  lastTap={x:sp.x,y:sp.y,t:performance.now()};
+  if(hot){
+    if(hot.type==='wallLock'){
+      pushUndo(); state.room.locked[hot.index]=!state.room.locked[hot.index]; commitNoUndo(); render();
+    }else openInlineEditor(hot,true);
+    return;
+  }
+  if(twice&&mode==='room'&&selVertex==null){ lastTap=null; addCornerAt(sp,24); }
 });
 cv.addEventListener('dblclick',e=>{
-  if(mode!=='room') return;
+  if(mode!=='room'||wasTouch) return;
   if(hotspotAt(evPos(e))) return;
-  const wp=s2w(evPos(e));
-  const ne=nearestEdge(wp);
-  if(ne.dist<14/view.scale){
+  addCornerAt(evPos(e),14);
+});
+function addCornerAt(sp,reach){
+  const ne=nearestEdge(s2w(sp));
+  if(ne.dist<reach/view.scale){
     pushUndo();
     state.room.poly.splice(ne.edge+1,0,{x:ne.pt.x,y:ne.pt.y});
     resetWallLocks();
     selVertex=ne.edge+1;
     commitNoUndo(); refreshPanels(); render();
   }
-});
+}
 cv.addEventListener('wheel',e=>{
   e.preventDefault();
   const sp=evPos(e);
@@ -1428,6 +1652,11 @@ window.addEventListener('keydown',e=>{
 },true);
 
 /* ============================ Keyboard ============================ */
+function deleteCorner(){
+  if(mode!=='room'||selVertex==null||state.room.poly.length<=3) return;
+  pushUndo(); state.room.poly.splice(selVertex,1); resetWallLocks(); selVertex=null;
+  commitNoUndo(); refreshPanels(); render();
+}
 window.addEventListener('keydown',e=>{
   if(dlgIsOpen()) return;
   const tag=(e.target.tagName||'').toLowerCase();
@@ -1439,10 +1668,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ selItem=null; selVertex=null; refreshPanels(); render(); return; }
   if(e.key==='Delete'||e.key==='Backspace'){
     if(it){ deleteItem(it); }
-    else if(mode==='room'&&selVertex!=null&&state.room.poly.length>3){
-      pushUndo(); state.room.poly.splice(selVertex,1); resetWallLocks(); selVertex=null;
-      commitNoUndo(); refreshPanels(); render();
-    }
+    else deleteCorner();
     e.preventDefault(); return;
   }
   if(!it) return;
@@ -1472,6 +1698,7 @@ function applySnap(s){
   state.room=o.room; state.items=o.items; state.settings=o.settings; state.unit=o.unit;
   normalizeState();
   if(!state.items.find(i=>i.id===selItem)) selItem=null;
+  if(selVertex!=null&&selVertex>=state.room.poly.length) selVertex=null;
 }
 function undo(){
   if(!undoStack.length) return;
@@ -1627,8 +1854,59 @@ function addPreset(p){
   // keep inside-ish
   state.items.push(it);
   selItem=it.id; selVertex=null;
-  if(mode==='room') setMode('arrange');
+  if(mode==='room'){ setMode('arrange'); selItem=it.id; }
+  if(PHONE.matches) setTab(null); // show the new piece
   commitNoUndo(); refreshPanels(); render();
+}
+
+/* ============================ Phone: tabs, sheets, quick buttons ============================ */
+let openTab=null;
+function setTab(tab){
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  openTab=tab;
+  const sb=document.querySelector('.sidebar');
+  if(tab) sb.dataset.tab=tab; else delete sb.dataset.tab;
+  sb.scrollTop=0;
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+}
+function refreshPhone(it){
+  document.querySelector('#tabbar [data-tab=item]').disabled=!it;
+  if(openTab==='item'&&!it) setTab(null);
+  const corner=mode==='room'&&selVertex!=null&&state.room.poly.length>3;
+  document.getElementById('quickbar').classList.toggle('show',!!it||corner);
+  for(const id of ['qRotate','qDup','qDel']) document.getElementById(id).style.display=it?'':'none';
+  document.getElementById('qCorner').style.display=!it&&corner?'':'none';
+}
+function refreshUndo(){
+  document.getElementById('btnUndo').disabled=!undoStack.length;
+  document.getElementById('btnRedo').disabled=!redoStack.length;
+}
+{
+  const $=id=>document.getElementById(id), cur=()=>state.items.find(i=>i.id===selItem);
+  document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>setTab(openTab===b.dataset.tab?null:b.dataset.tab));
+  $('btnUndo').onclick=()=>{ commitInline(); undo(); };
+  $('btnRedo').onclick=()=>{ commitInline(); redo(); };
+  $('qRotate').onclick=()=>{ const it=cur(); if(!it) return; pushUndo(); it.rot=(it.rot+90)%360; commitNoUndo(); refreshPanels(); render(); };
+  $('qDup').onclick=()=>{ const it=cur(); if(it) duplicateItem(it); };
+  $('qDel').onclick=()=>{ const it=cur(); if(it) deleteItem(it); };
+  $('qCorner').onclick=deleteCorner;
+  $('sbStatus').addEventListener('click',()=>{ if(PHONE.matches) setTab('check'); });
+  // the mode switch and the file buttons live elsewhere on a phone
+  const modeSec=document.querySelector('.modesec'), head=document.querySelector('header'), fileIn=$('fileInput');
+  const files=['btnPng','btnExport','btnImport','btnClear'].map($);
+  const place=()=>{
+    setTab(null);
+    if(PHONE.matches){
+      document.querySelector('main').prepend(modeSec);
+      files.forEach(b=>{ $('fileRow').append(b); b.className='mini'+(b.id==='btnClear'?' danger':''); });
+    }else{
+      document.querySelector('.sidebar').prepend(modeSec);
+      files.forEach(b=>{ head.insertBefore(b,fileIn); b.className='tbtn'+(b.id==='btnClear'?' danger':''); });
+    }
+  };
+  place();
+  PHONE.addEventListener('change',()=>{ place(); restoreHint(); resizeCanvas(); fitView(); render(); });
+  if(PHONE.matches) restoreHint();
 }
 
 /* ============================ Sidebar: properties ============================ */
@@ -1637,6 +1915,7 @@ function refreshPanels(){
   document.getElementById('propsPanel').style.display = it?'block':'none';
   document.getElementById('addPanel').style.display = it?'none':'block';
   if(it) buildProps(it);
+  refreshPhone(it);
   // room info
   document.getElementById('roomInfo').textContent =
     'Floor area: '+fmtArea(polyArea(state.room.poly))+' · '+state.room.poly.length+' corners';
@@ -1774,6 +2053,7 @@ function refreshIssues(){
       '<div class="issue '+(a.l==='err'?'err':'warn')+'"><b>'+escapeHtml(a.name)+':</b> '+escapeHtml(a.msg)+'</div>'
     ).join('');
   }
+  refreshUndo();
   // status bar
   const sb=document.getElementById('sbStatus');
   if(errs===0&&warns===0){ sb.textContent='✓ All clear'; sb.className='sb-status good'; }
@@ -1809,6 +2089,10 @@ function restoreHint(){
   const el=document.getElementById('cvHint');
   if(!el) return;
   el.style.color='';
+  if(PHONE.matches){
+    el.textContent = mode==='room' ? 'Drag corners · double-tap a wall to add one' : 'Drag to move · pinch to zoom';
+    return;
+  }
   el.textContent = mode==='room'
     ? 'Drag corners · double-click a wall to add a corner · click a wall length to set & lock it'
     : 'Drag to move · press R to rotate · click any measurement on the canvas to resize';
@@ -1901,6 +2185,7 @@ document.getElementById('setupDup').onclick=dupSetup;
 document.getElementById('setupRename').onclick=renameSetup;
 document.getElementById('setupDelete').onclick=deleteSetup;
 document.getElementById('btnClear').onclick=async()=>{
+  setTab(null);
   if(!await appConfirm('Reset the current setup to an empty default room? Your other setups are not affected.')) return;
   pushUndo();
   state=defaultState();
@@ -1911,7 +2196,7 @@ document.getElementById('btnExport').onclick=()=>{
   const blob=new Blob([snapshot()],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='room-layout.json'; a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000); // iOS reads it after the click
 };
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileInput').click();
 document.getElementById('fileInput').onchange=e=>{

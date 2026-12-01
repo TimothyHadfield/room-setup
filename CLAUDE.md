@@ -33,8 +33,9 @@ blocked clearance zones (desk chair, drawers, door swing, closet front). No acco
 - Rotation is in 90° steps only; `footprint()` swaps w/h for 90/270. "Front" is +y at rot 0.
 - Door clearance is drawn as an arc but checked as its bounding square, so the far corner of the square counts as blocked.
 - Fixtures sit half outside the room on purpose; never add a "sticks out past a wall" check for them.
-- At phone width the 300px sidebar leaves the canvas about 93px wide. The header and status bar scroll sideways
-  under 700px (added 2026-10-16) so nothing is cut off; a real phone layout is Tim's decision (see progress.md).
+- Phone layout: the `PHONE` media query is written in both the CSS and the JS; change both. `.sidebar[data-tab]` shows one
+  group of sections as a sheet (`setTab`), and `place()` moves the mode switch and file buttons. Fingers never reach the mouse
+  branches: `touchDown/touchMove/touchUp`, and measurements open on `click` so iOS shows its keyboard.
 - Wall-length locks: `state.room.locked[i]` is wall i→i+1. Adding/deleting a corner resets all locks.
 - No accounts, so no `claude-test` login is needed.
 

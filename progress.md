@@ -10,7 +10,7 @@ None active. The app is finished and published; work only on what Tim asks.
 | Area | State |
 |---|---|
 | App (`index.html`) | Working on laptop. Live at https://timothyhadfield.github.io/room-setup/ |
-| Phone (390px) | Loads with no errors or page overflow, but the canvas is only about 93px wide (layout is laptop-first) |
+| Phone | 2026-12-01: phone layout (canvas on top, tabs open bottom sheets) and touch code; played with real WebKit touches at 393x852 |
 | Tests | None (single-file app). Verified with phone-view `--eval` |
 | 2026-10-17 site icon | `icon.svg` (tab) + `apple-touch-icon.png` 180px (iPhone home screen): white floor plan (walls, door swing, bed) on the accent blue |
 
@@ -28,10 +28,10 @@ None.
 
 - 2026-10-17: all 9 browser alert/confirm/prompt dialogs replaced by one in-app dialog (`appAlert/appConfirm/appPrompt`, styled from the Help modal); same Cancel/OK meaning; a capture-phase key guard stops app shortcuts while it is open. Desktop pixels unchanged when closed (pixel diff).
 
+- 2026-12-01: Phone version (Tim's go for the wave): tabs Add / Item / Room / Check / Menu, undo and redo in the header, Rotate / Duplicate / Delete floating on the canvas, pinch and pan, bigger touch targets, landscape. Laptop pixels unchanged (pixel diff). Fixed: the canvas rotate handle left the panel's angle stale; item ids could repeat between visits; undo could leave a removed corner selected.
+
 ## NOT verified
-- Real iPhone touch: dragging, double-tap to add a corner (`dblclick` on touch), the inline number editor with the iOS keyboard.
-- PNG export and Load File on iOS Safari.
+- A real iPhone, above all the number editor with the iOS keyboard, and Export PNG / Save File / Load File there.
 
 ## Rejected / parked
-- Parked for Tim: a real phone layout (stack the sidebar under the canvas, or similar). It changes layout, so it's his call.
 - Parked for Tim: should "Lock position" also block rotation? The canvas ↻ handle is hidden for locked items, but the R key and the panel rotate buttons still rotate them.
