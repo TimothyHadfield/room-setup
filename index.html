@@ -223,7 +223,9 @@
       padding:16px 16px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
     }
     .sidebar[data-tab]{display:block;}
-    .sidebar .section{display:none;}
+    .sidebar .section{display:none !important;}
+    input::-webkit-inner-spin-button{-webkit-appearance:none;}
+    #fileRow .mini{flex:1 1 40%;}
     .sidebar[data-tab=add] #addPanel,.sidebar[data-tab=item] #propsPanel,.sidebar[data-tab=room] #roomPanel,
     .sidebar[data-tab=check] #issuesPanel,.sidebar[data-tab=menu] .menusec{display:block !important;}
     .sidebar .btnrow .mini,.modal .mini{min-height:44px;font-size:14px;}
